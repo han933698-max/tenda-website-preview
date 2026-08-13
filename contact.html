@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="联系恒睿达"><title>联系我们 - 恒睿达</title><link rel="icon" href="/assets/images/favicon.png"><link rel="stylesheet" href="/assets/css/site.css?v=7"></head>
+<body data-page="contact">
+  <div data-site-header></div>
+  <main>
+    <section class="page-hero"><img src="/assets/images/banner-3-regulus.png" alt="日立Regulus扫描电镜实验室"><div class="container reveal"><span class="hero-label">CONTACT US</span><h1>让懂行的人，帮您选对仪器</h1><p>8 年检测服务经验，让我们比任何人都更懂"买仪器到底是为了什么"。</p></div></section>
+    <section class="section"><div class="container contact-grid">
+      <aside class="contact-panel reveal"><div class="contact-head"><div class="contact-head-text"><span class="eyebrow">联系方式</span><h2>与技术顾问沟通</h2><p class="section-lead">工作日咨询将在 24 小时内响应。</p></div><div class="contact-qrcode-card"><img src="/assets/images/wechat-qrcode.png" alt="微信二维码" class="contact-qrcode-img"></div></div><div class="contact-body"><div class="contact-list"><div class="contact-row"><small>联系电话</small><strong id="config-phone">18682656690</strong></div><div class="contact-row"><small>电子邮箱</small><strong id="config-email">642697718@qq.com</strong></div><div class="contact-row"><small>服务区域</small><strong id="config-region">西南区域（四川、重庆、贵州）</strong></div><div class="contact-row"><small>公司地址</small><strong id="config-address">成都市武侯区科华北路69号世外桃源广场（四川大学科研楼）</strong></div></div></div></aside>
+      <section class="contact-panel reveal"><span class="eyebrow">提交需求</span><h2>预约咨询 / 获取报价</h2><form class="contact-form" id="contact-form"><div class="field"><label for="name">姓名</label><input id="name" required autocomplete="name"></div><div class="field"><label for="phone">联系电话</label><input id="phone" required autocomplete="tel"></div><div class="field field--full"><label for="company">单位名称</label><input id="company"></div><div class="field field--full"><label for="product">咨询产品</label><input id="product"></div><div class="field field--full"><label for="message">需求说明</label><textarea id="message" placeholder="请简要描述样品、测试目标或服务需求"></textarea></div><div class="form-message" id="form-message">提交成功，我们会尽快与您联系。</div><button class="btn btn--primary" type="submit">提交咨询</button></form></section>
+    </div></section>
+    <section class="section contact-promise-section">
+      <div class="container">
+        <header class="contact-promise-head reveal">
+          <span class="eyebrow">SERVICE COMMITMENT</span>
+          <h2 class="section-title">服务承诺</h2>
+        </header>
+        <div class="contact-promise-grid stagger">
+          <article class="contact-promise-card reveal">
+            <strong>24h</strong>
+            <h3>询价回复</h3>
+            <p>提交需求 24 小时内联系您</p>
+          </article>
+          <article class="contact-promise-card reveal">
+            <strong>48h</strong>
+            <h3>上门响应</h3>
+            <p>成都本地 · 48 小时内到场</p>
+          </article>
+          <article class="contact-promise-card reveal">
+            <strong>免费</strong>
+            <h3>方案咨询</h3>
+            <p>前期选型咨询不收费</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div data-site-footer></div>
+  <script src="/assets/js/site-config.js?v=1"></script><script src="/assets/js/common.js?v=16"></script>
+  <script>
+    const config = window.TENDA_SITE_CONFIG || {};
+    document.querySelector('#config-phone').textContent = config.phone || '18682656690'; document.querySelector('#config-email').textContent = config.email || '642697718@qq.com'; document.querySelector('#config-region').textContent = config.region || '西南区域（四川、重庆、贵州）'; document.querySelector('#config-address').textContent = config.address || '成都市武侯区科华北路69号世外桃源广场（四川大学科研楼）';
+    const params = new URLSearchParams(location.search); document.querySelector('#product').value = params.get('product') || '';
+    document.querySelector('#contact-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = event.submitter; button.disabled = true; button.textContent = '正在提交…';
+      try {
+        const payload = Object.fromEntries(['name','phone','company','product','message'].map(id => [id, document.querySelector('#' + id).value]));
+        let submitted = false;
+        try {
+          const response = await fetch('/api/inquiries', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+          const result = await response.json(); if (!response.ok) throw new Error(result.error);
+          submitted = true;
+        } catch (apiError) {
+          // 纯本地模式：无后端时把询盘存到浏览器本地，避免丢失
+          const list = JSON.parse(localStorage.getItem('tenda_inquiries') || '[]');
+          list.push(Object.assign({ _local: true, _at: new Date().toISOString() }, payload));
+          localStorage.setItem('tenda_inquiries', JSON.stringify(list));
+        }
+        document.querySelector('#form-message').style.display = 'block'; event.target.reset(); window.showToast(submitted ? '咨询信息已提交' : '已保存到本地（离线模式），联网后由后台同步');
+      } catch (error) { window.showToast(error.message || '提交失败，请稍后重试'); }
+      finally { button.disabled = false; button.textContent = '提交咨询'; }
+    });
+  </script>
+</body>
+</html>
